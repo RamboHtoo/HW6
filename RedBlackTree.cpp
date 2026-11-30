@@ -513,6 +513,97 @@ void RedBlackTree::DeleteTree(RBTNode* n)
     delete n;
 }
 
+void RedBlackTree::Remove(int data)
+{
+    RBTNode* current = root;
+    RBTNode* parent = nullptr;
+
+    // Find the node and its parent.
+    while(current != nullptr &&
+          current->data != data)
+    {
+        parent = current;
+
+        if(data < current->data)
+        {
+            current = current->left;
+        }
+        else
+        {
+            current = current->right;
+        }
+    }
+
+    // Value was not found.
+    if(current == nullptr)
+    {
+        throw invalid_argument("Value not found.");
+    }
+
+
+    // If the node has two children, replace its data
+    // with its in-order successor's data.
+    if(current->left != nullptr &&
+       current->right != nullptr)
+    {
+        RBTNode* successorParent = current;
+        RBTNode* successor = current->right;
+
+        // Successor = smallest value in right subtree.
+        while(successor->left != nullptr)
+        {
+            successorParent = successor;
+            successor = successor->left;
+        }
+
+        current->data = successor->data;
+
+        // Now physically remove the successor instead.
+        parent = successorParent;
+        current = successor;
+    }
+
+
+    // At this point current has at most one child.
+    RBTNode* child = nullptr;
+
+    if(current->left != nullptr)
+    {
+        child = current->left;
+    }
+    else
+    {
+        child = current->right;
+    }
+
+
+    // Reconnect parent to the child.
+    if(parent == nullptr)
+    {
+        // Removing the root.
+        root = child;
+    }
+    else if(parent->left == current)
+    {
+        parent->left = child;
+    }
+    else
+    {
+        parent->right = child;
+    }
+
+
+    delete current;
+    numItems--;
+
+
+    // Root of a red-black tree must be black.
+    if(root != nullptr)
+    {
+        root->color = COLOR_BLACK;
+    }
+}
+
 RedBlackTree::~RedBlackTree()
 {
     DeleteTree(root);
