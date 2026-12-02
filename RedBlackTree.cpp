@@ -6,7 +6,8 @@ using namespace std;
 
 
 // I used ChatGPT to discuss red-black tree structure,
-// traversal, insertion, and testing.
+// traversal, insertion, removal, memory management,
+// testing, and the SpeedTest program.
 
 
 RedBlackTree::RedBlackTree()
@@ -25,7 +26,7 @@ RedBlackTree::RedBlackTree(int value)
 
 /*
  * SpeedTest results on my machine:
- * Insert took about 2.2e-06 seconds on average
+ * Insert took about 2e-06 seconds on average
  * with approximately 3.7 million IDs in the tree.
  */
 void RedBlackTree::Insert(int value)
@@ -521,7 +522,7 @@ void RedBlackTree::DeleteTree(RBTNode* n)
 
 /*
  * SpeedTest results on my machine:
- * Remove took about 9e-06 seconds on average
+ * Remove took about 1.2e-05 seconds on average
  * with approximately 3.7 million IDs in the tree.
  */
 void RedBlackTree::Remove(int data)
