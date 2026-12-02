@@ -1,6 +1,7 @@
-.DS_Store
-
 first-step
 rbt-tests
+check-point-test
+speed-test
 
 *.dSYM/
+.DS_Store

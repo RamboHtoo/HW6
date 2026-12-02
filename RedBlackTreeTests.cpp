@@ -65,7 +65,7 @@ void TestInsertThirdNode(){
 	rbt = new RedBlackTree(); 
 	rbt->Insert(30);
 	rbt->Insert(15);
-	rbt->Insert(25); // Right Left
+	rbt->Insert(25); // Left Right
 	assert(rbt->ToPrefixString() == " B25  R15  R30 ");
 	delete rbt;
 	
@@ -167,8 +167,6 @@ void TestInsertRandomTests(){
 	//cout << "tree: " << rbt->ToInfixString() << endl;
 	delete rbt;
 	
-	
-	// probably should have a delete or something here
 	rbt = new RedBlackTree();
 	//cout << endl << "NEW TREE" << endl;
 	rbt->Insert(12);
@@ -450,6 +448,72 @@ void TestManyRemoves()
     cout << "PASSED!" << endl << endl;
 }
 
+void TestRemoveDoubleBlack()
+{
+    cout << "Testing double black removal..." << endl;
+
+    RedBlackTree rbt;
+
+    rbt.Insert(20);
+    rbt.Insert(10);
+    rbt.Insert(30);
+    rbt.Insert(5);
+
+    assert(rbt.ToPrefixString() ==
+           " B20  B10  R5  B30 ");
+
+    // 30 is a black leaf. Removing it creates
+    // a black-height problem that FixRemove must repair.
+    rbt.Remove(30);
+
+    assert(rbt.ToPrefixString() ==
+           " B10  B5  B20 ");
+
+    assert(rbt.Size() == 3);
+
+    cout << "PASSED!" << endl << endl;
+}
+
+void TestRemoveOneChild()
+{
+    cout << "Testing remove node with one child..." << endl;
+
+    RedBlackTree rbt;
+
+    rbt.Insert(20);
+    rbt.Insert(10);
+
+    rbt.Remove(20);
+
+    assert(rbt.ToPrefixString() == " B10 ");
+    assert(rbt.Size() == 1);
+
+    cout << "PASSED!" << endl << endl;
+}
+
+void TestRemoveMissingValue()
+{
+    cout << "Testing remove missing value..." << endl;
+
+    RedBlackTree rbt;
+
+    rbt.Insert(20);
+    rbt.Insert(10);
+    rbt.Insert(30);
+
+    try
+    {
+        rbt.Remove(99);
+        assert(false);
+    }
+    catch(const invalid_argument& e)
+    {
+    }
+
+    assert(rbt.Size() == 3);
+
+    cout << "PASSED!" << endl << endl;
+}
 
 int main(){
 
@@ -474,6 +538,15 @@ int main(){
 	TestDuplicate();
 	TestMoreContains();
 	TestSize();
+	
+
+	TestRemoveOnlyNode();
+	TestRemoveRedLeaf();
+	TestRemoveTwoChildren();
+	TestManyRemoves();
+	TestRemoveDoubleBlack();
+	TestRemoveOneChild();
+	TestRemoveMissingValue();
 
 	
 	cout << "ALL TESTS PASSED!!" << endl;
