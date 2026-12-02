@@ -516,14 +516,12 @@ void RedBlackTree::DeleteTree(RBTNode* n)
 void RedBlackTree::Remove(int data)
 {
     RBTNode* current = root;
-    RBTNode* parent = nullptr;
 
-    // Find the node.
+
+    // Find the requested node using BST ordering.
     while(current != nullptr &&
           current->data != data)
     {
-        parent = current;
-
         if(data < current->data)
         {
             current = current->left;
@@ -534,149 +532,107 @@ void RedBlackTree::Remove(int data)
         }
     }
 
+
     if(current == nullptr)
     {
-        throw invalid_argument("Value not found.");
+        throw invalid_argument(
+            "Value not found."
+        );
     }
 
 
-    RBTNode* nodeToDelete = current;
-    unsigned short int removedColor =
-        current->color;
-
-    RBTNode* child = nullptr;
-    RBTNode* childParent = nullptr;
-    bool childIsLeft = false;
-
-
-    // CASE 1:
-    // No left child.
-    if(current->left == nullptr)
+    /*
+     * If there are two children, use the
+     * in-order successor.
+     *
+     * The successor is the smallest value
+     * in the right subtree.
+     */
+    if(current->left != nullptr &&
+       current->right != nullptr)
     {
-        child = current->right;
-        childParent = parent;
-
-        if(parent != nullptr)
-        {
-            childIsLeft =
-                current == parent->left;
-        }
-
-        if(parent == nullptr)
-        {
-            root = child;
-        }
-        else if(current == parent->left)
-        {
-            parent->left = child;
-        }
-        else
-        {
-            parent->right = child;
-        }
-    }
-
-
-    // CASE 2:
-    // No right child.
-    else if(current->right == nullptr)
-    {
-        child = current->left;
-        childParent = parent;
-
-        if(parent != nullptr)
-        {
-            childIsLeft =
-                current == parent->left;
-        }
-
-        if(parent == nullptr)
-        {
-            root = child;
-        }
-        else if(current == parent->left)
-        {
-            parent->left = child;
-        }
-        else
-        {
-            parent->right = child;
-        }
-    }
-
-
-    // CASE 3:
-    // Two children.
-    else
-    {
-        // Assignment requires the in-order successor:
-        // go right once, then as far left as possible.
-        RBTNode* successorParent = current;
-        RBTNode* successor = current->right;
+        RBTNode* successor =
+            current->right;
 
         while(successor->left != nullptr)
         {
-            successorParent = successor;
             successor = successor->left;
         }
 
-        removedColor = successor->color;
+        current->data = successor->data;
 
-        // Successor cannot have a left child.
-        child = successor->right;
-
-
-        // Successor is directly to current's right.
-        if(successorParent == current)
-        {
-            childParent = successor;
-            childIsLeft = false;
-        }
-
-        else
-        {
-            childParent = successorParent;
-            childIsLeft = true;
-
-            // Remove successor from its old location.
-            successorParent->left = child;
-
-            // Give successor current's right subtree.
-            successor->right = current->right;
-        }
-
-
-        // Put successor where current used to be.
-        if(parent == nullptr)
-        {
-            root = successor;
-        }
-        else if(parent->left == current)
-        {
-            parent->left = successor;
-        }
-        else
-        {
-            parent->right = successor;
-        }
-
-        successor->left = current->left;
-        successor->color = current->color;
+        // Physically remove the successor.
+        current = successor;
     }
 
 
-    delete nodeToDelete;
+    /*
+     * current now has at most one child.
+     */
+    RBTNode* parent =
+        GetParent(current, root);
+
+    bool wasLeftChild =
+        parent != nullptr &&
+        parent->left == current;
+
+
+    RBTNode* child =
+        (current->left != nullptr)
+        ? current->left
+        : current->right;
+
+
+    unsigned short int removedColor =
+        current->color;
+
+
+    // Reconnect around the node being removed.
+    if(parent == nullptr)
+    {
+        root = child;
+    }
+
+    else if(wasLeftChild)
+    {
+        parent->left = child;
+    }
+
+    else
+    {
+        parent->right = child;
+    }
+
+
+    delete current;
     numItems--;
 
 
-    // Removing a black node may violate black height.
+    /*
+     * Removing a black node can change
+     * the black-height.
+     */
     if(removedColor == COLOR_BLACK)
     {
-        FixRemove(
-            child,
-            childParent,
-            childIsLeft
-        );
+        /*
+         * A red child can simply replace
+         * the removed black node and
+         * become black.
+         */
+        if(child != nullptr &&
+           child->color == COLOR_RED)
+        {
+            child->color = COLOR_BLACK;
+        }
+
+        else
+        {
+            FixRemove(
+                child,
+                parent,
+                wasLeftChild
+            );
+        }
     }
 
 
