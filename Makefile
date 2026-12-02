@@ -13,4 +13,4 @@ check-point-test:
 	g++ -Wall -g RedBlackTree.cpp RemoveCheckpointTests.cpp -o check-point-test
 
 clean:
-	rm -f first-step rbt-tests
+	rm -f first-step rbt-tests speed-test check-point-test
