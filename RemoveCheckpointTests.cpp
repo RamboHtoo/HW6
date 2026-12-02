@@ -75,8 +75,9 @@ void SpecialTestOne(){
 	//cout << "\n\nrbt: " << rbt.ToPrefixString() << endl;
 	rbt->Remove(79);
 	//cout << "\n\nrbt: " << rbt.ToPrefixString() << endl;
-
 	assert(rbt->Size() == 0);
+
+	delete rbt;
 	cout << "PASSED!" << endl << endl;
 }
 
