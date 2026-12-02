@@ -23,6 +23,11 @@ RedBlackTree::RedBlackTree(int value)
     Insert(value);
 }
 
+/*
+ * SpeedTest results on my machine:
+ * Insert took about 2.2e-06 seconds on average
+ * with approximately 3.7 million IDs in the tree.
+ */
 void RedBlackTree::Insert(int value)
 {
     // First node becomes the black root.
@@ -513,6 +518,12 @@ void RedBlackTree::DeleteTree(RBTNode* n)
     delete n;
 }
 
+
+/*
+ * SpeedTest results on my machine:
+ * Remove took about 9e-06 seconds on average
+ * with approximately 3.7 million IDs in the tree.
+ */
 void RedBlackTree::Remove(int data)
 {
     RBTNode* current = root;
