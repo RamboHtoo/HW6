@@ -76,6 +76,12 @@ private:
 
     void FixInsert(RBTNode* n);
     void DeleteTree(RBTNode* n);
+
+    void FixRemove(
+        RBTNode* node,
+        RBTNode* parent,
+        bool isLeftChild
+    );
 };
 
 #endif

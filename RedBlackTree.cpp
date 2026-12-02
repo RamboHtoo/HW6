@@ -26,7 +26,7 @@ RedBlackTree::RedBlackTree(int value)
 
 /*
  * SpeedTest results on my machine:
- * Insert took about 2e-06 seconds on average
+ * Insert generally took a few microseconds per operation
  * with approximately 3.7 million IDs in the tree.
  */
 void RedBlackTree::Insert(int value)
@@ -513,6 +513,8 @@ void RedBlackTree::DeleteTree(RBTNode* n)
         return;
     }
 
+    // Delete both subtrees before deleting this node
+    // so the child pointers remain valid during recursion.
     DeleteTree(n->left);
     DeleteTree(n->right);
 
@@ -522,8 +524,8 @@ void RedBlackTree::DeleteTree(RBTNode* n)
 
 /*
  * SpeedTest results on my machine:
- * Remove took about 1.2e-05 seconds on average
- * with approximately 3.7 million IDs in the tree.
+ * Remove generally took a few to a few dozen microseconds
+ * per operation with approximately 3.7 million IDs in the tree.
  */
 void RedBlackTree::Remove(int data)
 {
@@ -654,6 +656,9 @@ void RedBlackTree::Remove(int data)
     }
 }
 
+// Restore the red-black properties after removing a black node.
+// A nullptr child represents a black leaf. isLeftChild records
+// which side the missing child occupied when node is nullptr.
 void RedBlackTree::FixRemove(
     RBTNode* node,
     RBTNode* parent,
@@ -812,6 +817,7 @@ void RedBlackTree::FixRemove(
 
 RedBlackTree::~RedBlackTree()
 {
+    // Free every node allocated by the tree.
     DeleteTree(root);
 
     root = nullptr;
