@@ -360,6 +360,97 @@ void TestSize()
 }
 
 
+void TestRemoveOnlyNode()
+{
+    cout << "Testing remove only node..."
+         << endl;
+
+    RedBlackTree rbt;
+
+    rbt.Insert(20);
+
+    rbt.Remove(20);
+
+    assert(rbt.Size() == 0);
+    assert(rbt.ToPrefixString() == "");
+
+    cout << "PASSED!" << endl << endl;
+}
+
+void TestRemoveRedLeaf()
+{
+    cout << "Testing remove red leaf..."
+         << endl;
+
+    RedBlackTree rbt;
+
+    rbt.Insert(20);
+    rbt.Insert(10);
+
+    rbt.Remove(10);
+
+    assert(rbt.ToPrefixString() ==
+           " B20 ");
+
+    assert(rbt.Size() == 1);
+
+    cout << "PASSED!" << endl << endl;
+}
+
+void TestRemoveTwoChildren()
+{
+    cout << "Testing remove two children..."
+         << endl;
+
+    RedBlackTree rbt;
+
+    rbt.Insert(20);
+    rbt.Insert(10);
+    rbt.Insert(30);
+    rbt.Insert(25);
+    rbt.Insert(40);
+
+    rbt.Remove(30);
+
+    assert(!rbt.Contains(30));
+    assert(rbt.Contains(25));
+    assert(rbt.Contains(40));
+
+    assert(rbt.Size() == 4);
+
+    cout << "PASSED!" << endl << endl;
+}
+
+void TestManyRemoves()
+{
+    cout << "Testing many removes..."
+         << endl;
+
+    RedBlackTree rbt;
+
+    rbt.Insert(40);
+    rbt.Insert(20);
+    rbt.Insert(60);
+    rbt.Insert(10);
+    rbt.Insert(30);
+    rbt.Insert(50);
+    rbt.Insert(70);
+
+    rbt.Remove(10);
+    rbt.Remove(30);
+    rbt.Remove(20);
+    rbt.Remove(70);
+    rbt.Remove(40);
+
+    assert(rbt.Size() == 2);
+
+    assert(rbt.Contains(50));
+    assert(rbt.Contains(60));
+
+    cout << "PASSED!" << endl << endl;
+}
+
+
 int main(){
 
 	
